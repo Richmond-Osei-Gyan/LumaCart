@@ -6,7 +6,7 @@ import { demoCustomer, ensureAuthCollections } from "./auth.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dbPath = process.env.LUMACART_DB_PATH || join(__dirname, "..", "data", "lumacart-db.json");
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 let updateQueue = Promise.resolve();
 
 const demoOrders = [

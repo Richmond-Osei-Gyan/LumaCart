@@ -83,7 +83,7 @@ If you later use a custom domain, update `APP_URL` to the custom HTTPS domain an
 
 The storefront catalog is generated locally from `src/data.js` and `src/productSources.js`. The base catalog uses the public DummyJSON product image dataset, then adds curated Wikimedia Commons supplements for categories that need better coverage, such as baby products, gaming, and computing accessories. The generator keeps 2,540 products distributed across the storefront departments from the category reference: Supermarket, Phones & Tablets, Health & Beauty, Home & Office, Appliances, Electronics, Computing, Fashion, Sporting Goods, Baby Products, Gaming, and Other categories.
 
-Product records are deterministic, not runtime-random. Names, category variants, descriptions, Ghana cedi prices, ratings, stock, delivery estimates, and sale flags are generated consistently from product source data and storefront category rules. Image selection prefers product gallery images over thumbnails, upgrades supported Wikimedia thumbnail URLs to larger render sizes, and keeps a product-specific image fallback for broken remote assets.
+Product records are deterministic, not runtime-random. Names, category variants, descriptions, Ghana cedi prices, ratings, stock, delivery estimates, and sale flags are generated consistently from product source data and storefront category rules. Image selection prefers full product gallery images over thumbnails where the source provides them, keeps curated Wikimedia URLs at their known-valid render sizes, and uses a product-specific fallback for broken remote assets.
 
 The UI includes an image fallback for broken remote images, but seeded product records use product-specific image URLs rather than decorative stock art.
 

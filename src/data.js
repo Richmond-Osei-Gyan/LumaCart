@@ -710,9 +710,6 @@ function highQualityImage(url) {
   if (value.includes("cdn.dummyjson.com/product-images/")) {
     return value.replace(/\/thumbnail\.webp$/i, "/1.webp");
   }
-  if (value.includes("upload.wikimedia.org") && value.includes("/thumb/")) {
-    return value.replace(/\/\d+px-([^/]+)$/i, "/1000px-$1");
-  }
   return value;
 }
 
