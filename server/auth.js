@@ -33,8 +33,14 @@ export function publicCustomer(customer) {
     name: customer.name,
     email: customer.email,
     phone: customer.phone || "",
+    altPhone: customer.altPhone || "",
     address: customer.address || "",
     city: customer.city || "Accra",
+    region: customer.region || "Greater Accra",
+    country: customer.country || "Ghana",
+    digitalAddress: customer.digitalAddress || "",
+    deliveryMethod: customer.deliveryMethod || "Standard doorstep delivery",
+    deliveryWindow: customer.deliveryWindow || "Weekday daytime",
     addresses: Array.isArray(customer.addresses) ? customer.addresses : [],
     createdAt: customer.createdAt
   };
@@ -46,14 +52,24 @@ export function demoCustomer() {
     name: "Ama Mensah",
     email: "demo@lumacart.test",
     phone: "+233 24 000 0000",
+    altPhone: "+233 55 000 0000",
     address: "15 Independence Avenue, Osu, Accra",
     city: "Accra",
+    region: "Greater Accra",
+    country: "Ghana",
+    digitalAddress: "GA-123-4567",
+    deliveryMethod: "Standard doorstep delivery",
+    deliveryWindow: "Weekday daytime",
     addresses: [
       {
         name: "Home",
         phone: "+233 24 000 0000",
+        altPhone: "+233 55 000 0000",
         address: "15 Independence Avenue, Osu, Accra",
         city: "Accra",
+        region: "Greater Accra",
+        country: "Ghana",
+        digitalAddress: "GA-123-4567",
         createdAt: Date.now()
       }
     ],

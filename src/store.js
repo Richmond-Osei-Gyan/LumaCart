@@ -4,8 +4,14 @@ const defaultProfile = {
   name: "",
   email: "",
   phone: "+233 ",
+  altPhone: "",
   address: "",
-  city: "Accra"
+  city: "Accra",
+  region: "Greater Accra",
+  country: "Ghana",
+  digitalAddress: "",
+  deliveryMethod: "Standard doorstep delivery",
+  deliveryWindow: "Weekday daytime"
 };
 
 const initialState = {
@@ -99,8 +105,14 @@ function applySession(body) {
     name: body.customer?.name || "",
     email: body.customer?.email || "",
     phone: body.customer?.phone || "+233 ",
+    altPhone: body.customer?.altPhone || "",
     address: body.customer?.address || "",
-    city: body.customer?.city || "Accra"
+    city: body.customer?.city || "Accra",
+    region: body.customer?.region || "Greater Accra",
+    country: body.customer?.country || "Ghana",
+    digitalAddress: body.customer?.digitalAddress || "",
+    deliveryMethod: body.customer?.deliveryMethod || "Standard doorstep delivery",
+    deliveryWindow: body.customer?.deliveryWindow || "Weekday daytime"
   };
   state.addresses = Array.isArray(body.customer?.addresses) ? body.customer.addresses : [];
   save();
@@ -311,7 +323,7 @@ export async function initializeCheckout(customer) {
   state.orders = [body.order, ...state.orders.filter((order) => order.id !== body.order.id)];
   state.profile = { ...state.profile, ...customer };
   if (customer.address && !state.addresses.some((entry) => entry.address === customer.address)) {
-    state.addresses = [{ name: "Primary delivery", ...customer, createdAt: Date.now() }, ...state.addresses].slice(0, 4);
+    state.addresses = [{ name: "Primary delivery", ...state.profile, ...customer, createdAt: Date.now() }, ...state.addresses].slice(0, 4);
   }
   save();
   return body;

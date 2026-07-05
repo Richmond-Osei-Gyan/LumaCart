@@ -1,12 +1,12 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateProducts } from "../src/data.js";
+import { DEFAULT_PRODUCT_COUNT, generateProducts } from "../src/data.js";
 import { demoCustomer, ensureAuthCollections } from "./auth.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dbPath = process.env.LUMACART_DB_PATH || join(__dirname, "..", "data", "lumacart-db.json");
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 let updateQueue = Promise.resolve();
 
 const demoOrders = [
@@ -50,7 +50,7 @@ function createInitialDb() {
     version: DB_VERSION,
     currency: "GHS",
     seededAt: new Date().toISOString(),
-    products: generateProducts(540),
+    products: generateProducts(DEFAULT_PRODUCT_COUNT),
     customers: seedDemo ? [demoCustomer()] : [],
     sessions: [],
     orders: seedDemo ? demoOrders : [],
@@ -87,11 +87,16 @@ export async function readDb() {
     const db = JSON.parse(content);
     ensureAuthCollections(db, { seedDemo: process.env.NODE_ENV !== "production" });
     const removedDemoData = removeProductionDemoData(db);
-    if (db.version !== DB_VERSION || db.currency !== "GHS" || !Array.isArray(db.products) || db.products.length < 500) {
+    if (
+      db.version !== DB_VERSION ||
+      db.currency !== "GHS" ||
+      !Array.isArray(db.products) ||
+      db.products.length < DEFAULT_PRODUCT_COUNT
+    ) {
       db.version = DB_VERSION;
       db.currency = "GHS";
       db.seededAt = new Date().toISOString();
-      db.products = generateProducts(540);
+      db.products = generateProducts(DEFAULT_PRODUCT_COUNT);
       db.orders = Array.isArray(db.orders) ? db.orders : process.env.NODE_ENV !== "production" ? demoOrders : [];
       db.payments = Array.isArray(db.payments) ? db.payments : [];
       db.carts = Array.isArray(db.carts) ? db.carts : [];

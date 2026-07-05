@@ -43,6 +43,9 @@ export function validateCheckout(input) {
   if (!String(customer.phone || "").trim()) errors.push("Phone number is required.");
   if (!String(customer.address || "").trim()) errors.push("Delivery address is required.");
   if (!String(customer.city || "").trim()) errors.push("City is required.");
+  if (!String(customer.region || "").trim()) errors.push("Region is required.");
+  if (!String(customer.deliveryMethod || "").trim()) errors.push("Delivery method is required.");
+  if (!String(customer.deliveryWindow || "").trim()) errors.push("Delivery window is required.");
   if (!items.length) errors.push("Cart is empty.");
   return errors;
 }
@@ -99,8 +102,15 @@ export function publicOrder(order) {
       name: order.customer?.name,
       email: order.customer?.email,
       phone: order.customer?.phone,
+      altPhone: order.customer?.altPhone,
       address: order.customer?.address,
-      city: order.customer?.city
+      city: order.customer?.city,
+      region: order.customer?.region,
+      country: order.customer?.country,
+      digitalAddress: order.customer?.digitalAddress,
+      deliveryMethod: order.customer?.deliveryMethod,
+      deliveryWindow: order.customer?.deliveryWindow,
+      note: order.customer?.note
     },
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,

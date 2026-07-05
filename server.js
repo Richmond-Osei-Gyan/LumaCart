@@ -33,8 +33,14 @@ function cleanCustomer(input = {}) {
     name: cleanText(input.name, 100),
     email: normalizeEmail(input.email).slice(0, 254),
     phone: cleanText(input.phone, 40),
+    altPhone: cleanText(input.altPhone, 40),
     address: cleanText(input.address, 220),
     city: cleanText(input.city || "Accra", 80),
+    region: cleanText(input.region || "Greater Accra", 80),
+    country: cleanText(input.country || "Ghana", 80),
+    digitalAddress: cleanText(input.digitalAddress, 80),
+    deliveryMethod: cleanText(input.deliveryMethod || "Standard doorstep delivery", 80),
+    deliveryWindow: cleanText(input.deliveryWindow || "Weekday daytime", 80),
     note: cleanText(input.note, 300)
   };
 }
@@ -107,15 +113,25 @@ async function api(req, res) {
         name: customerInput.name,
         email,
         phone: customerInput.phone,
+        altPhone: customerInput.altPhone,
         address: customerInput.address,
         city: customerInput.city,
+        region: customerInput.region,
+        country: customerInput.country,
+        digitalAddress: customerInput.digitalAddress,
+        deliveryMethod: customerInput.deliveryMethod,
+        deliveryWindow: customerInput.deliveryWindow,
         addresses: customerInput.address
           ? [
               {
                 name: "Primary delivery",
                 phone: customerInput.phone,
+                altPhone: customerInput.altPhone,
                 address: customerInput.address,
                 city: customerInput.city,
+                region: customerInput.region,
+                country: customerInput.country,
+                digitalAddress: customerInput.digitalAddress,
                 createdAt: Date.now()
               }
             ]
@@ -226,13 +242,22 @@ async function api(req, res) {
       auth.customer.phone = body.customer.phone;
       auth.customer.address = body.customer.address;
       auth.customer.city = body.customer.city;
+      auth.customer.region = body.customer.region;
+      auth.customer.country = body.customer.country;
+      auth.customer.digitalAddress = body.customer.digitalAddress;
+      auth.customer.deliveryMethod = body.customer.deliveryMethod;
+      auth.customer.deliveryWindow = body.customer.deliveryWindow;
       auth.customer.addresses = Array.isArray(auth.customer.addresses) ? auth.customer.addresses : [];
       if (!auth.customer.addresses.some((entry) => entry.address === body.customer.address)) {
         auth.customer.addresses.unshift({
           name: "Primary delivery",
           phone: body.customer.phone,
+          altPhone: body.customer.altPhone,
           address: body.customer.address,
           city: body.customer.city,
+          region: body.customer.region,
+          country: body.customer.country,
+          digitalAddress: body.customer.digitalAddress,
           createdAt: Date.now()
         });
         auth.customer.addresses = auth.customer.addresses.slice(0, 4);

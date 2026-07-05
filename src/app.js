@@ -24,6 +24,9 @@ import {
 
 const app = document.querySelector("#app");
 const PAGE_SIZE = 96;
+const PRODUCT_COUNT = products.length;
+const PRODUCT_COUNT_LABEL = PRODUCT_COUNT.toLocaleString();
+const DEPARTMENT_COUNT = getCategories().length;
 let lastOrderId = null;
 let appConfig = { paymentMode: "loading", paystackPublicKey: "" };
 let authOpen = false;
@@ -216,7 +219,7 @@ function home() {
   layout(`
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">540 products · Ghana cedi pricing · Paystack ready</p>
+        <p class="eyebrow">${PRODUCT_COUNT_LABEL} products · Ghana cedi pricing · Paystack ready</p>
         <h1>Everyday shopping, built like a serious storefront.</h1>
         <p>Shop supermarket essentials, phones, beauty, home, appliances, electronics, computing, fashion, sports, baby products, and gaming in one focused catalog.</p>
         <div class="hero-actions">
@@ -329,7 +332,7 @@ function catalog() {
   layout(`
     <section class="catalog-hero">
       <div><p class="eyebrow">Catalog</p><h1>${list.length} products found</h1><p>Filter by department, brand, price, rating, stock, or discount. All prices display in Ghana cedis.</p></div>
-      <div class="catalog-stats"><span>${icon("shopping-basket")} 12 departments</span><span>${icon("package")} 540 products</span><span>${icon("wallet")} GHS pricing</span></div>
+      <div class="catalog-stats"><span>${icon("shopping-basket")} ${DEPARTMENT_COUNT} departments</span><span>${icon("package")} ${PRODUCT_COUNT_LABEL} products</span><span>${icon("wallet")} GHS pricing</span></div>
     </section>
     <nav class="category-tabs" aria-label="Catalog categories">
       <a class="${!activeCategory ? "active" : ""}" href="#/catalog">All</a>
@@ -476,16 +479,40 @@ function checkoutPage() {
     <section class="checkout-layout">
       <form class="checkout-form" data-action="checkout">
         <p class="eyebrow">Checkout</p><h1>Shipping and payment</h1>
+        <div class="checkout-assurance">
+          <span>${icon("shield")} Account-protected order</span>
+          <span>${icon("credit-card")} Server-verified payment</span>
+          <span>${icon("package")} Tracking after confirmation</span>
+        </div>
+        <h2>Contact details</h2>
         <div class="form-grid">
           ${input("name", "Full name", state.profile.name)}
           ${input("email", "Email", state.profile.email, "email")}
           ${input("phone", "Phone", state.profile.phone, "tel")}
+          ${input("altPhone", "Alternate phone", state.profile.altPhone, "tel", "+233 55 000 0000", false)}
+        </div>
+        <h2>Delivery details</h2>
+        <div class="form-grid">
           ${input("address", "Delivery address", state.profile.address)}
           ${input("city", "City", state.profile.city)}
+          ${selectInput("region", "Region", ghanaRegions(), state.profile.region)}
+          ${selectInput("country", "Country", ["Ghana"], state.profile.country)}
+          ${input("digitalAddress", "GhanaPost GPS address", state.profile.digitalAddress, "text", "GA-123-4567", false)}
+          ${selectInput(
+            "deliveryMethod",
+            "Delivery method",
+            ["Standard doorstep delivery", "Express delivery", "Pickup from dispatch point"],
+            state.profile.deliveryMethod
+          )}
+          ${selectInput("deliveryWindow", "Preferred delivery window", ["Weekday daytime", "Weekday evening", "Saturday daytime"], state.profile.deliveryWindow)}
           ${input("note", "Delivery note", "", "text", "Gate code, landmark, or preferred drop-off time", false)}
         </div>
-        ${state.addresses.length ? `<div class="address-list"><strong>Saved addresses</strong>${state.addresses.map((entry) => `<button type="button" data-action="use-address" data-address="${esc(entry.address)}" data-city="${esc(entry.city)}" data-phone="${esc(entry.phone)}">${icon("map-pin")} ${esc(entry.address)}</button>`).join("")}</div>` : ""}
+        ${state.addresses.length ? `<div class="address-list"><strong>Saved addresses</strong>${state.addresses.map((entry) => `<button type="button" data-action="use-address" data-address="${esc(entry.address)}" data-city="${esc(entry.city)}" data-phone="${esc(entry.phone)}" data-alt-phone="${esc(entry.altPhone || "")}" data-region="${esc(entry.region || "")}" data-country="${esc(entry.country || "Ghana")}" data-digital-address="${esc(entry.digitalAddress || "")}">${icon("map-pin")} ${esc(entry.address)}, ${esc(entry.city || "Accra")}</button>`).join("")}</div>` : ""}
         <div class="pay-box"><strong>${icon("credit-card")} Paystack payment</strong><span>${paymentCopy}</span></div>
+        <div class="checkout-note">
+          <strong>${icon("shield")} What happens next</strong>
+          <span>Your order is created on LumaCart first, payment is verified by the server, then tracking opens with your order ID, delivery address, ETA, and payment reference.</span>
+        </div>
         <button class="btn primary full" ${cart.items.length && appConfig.paymentMode !== "unconfigured" ? "" : "disabled"}>Pay ${formatMoney(cart.total)}</button>
       </form>
       ${summary(cart)}
@@ -495,6 +522,33 @@ function checkoutPage() {
 
 function input(name, label, value = "", type = "text", placeholder = "", required = true) {
   return `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" ${required ? "required" : ""} /></label>`;
+}
+
+function selectInput(name, label, options, active = "", required = true) {
+  return `<label>${label}<select name="${name}" ${required ? "required" : ""}>${options
+    .map((value) => `<option value="${esc(value)}" ${active === value ? "selected" : ""}>${esc(value)}</option>`)
+    .join("")}</select></label>`;
+}
+
+function ghanaRegions() {
+  return [
+    "Greater Accra",
+    "Ashanti",
+    "Central",
+    "Eastern",
+    "Western",
+    "Western North",
+    "Volta",
+    "Oti",
+    "Northern",
+    "Savannah",
+    "North East",
+    "Upper East",
+    "Upper West",
+    "Bono",
+    "Bono East",
+    "Ahafo"
+  ];
 }
 
 function confirmationPage() {
@@ -574,7 +628,25 @@ function orderCard(order) {
     return `<article class="order-card cancelled"><div><strong>${esc(order.id)}</strong><span>${order.items.length} items · ${formatMoney(order.total)}</span></div><p>Order cancelled. Payment: ${esc(order.paymentState)}.</p></article>`;
   }
   const index = Math.max(0, stages.indexOf(order.status));
-  return `<article class="order-card"><div class="order-top"><div><strong>${esc(order.id)}</strong><span>${order.items.length} items · ${formatMoney(order.total)}</span></div><a class="btn small ghost" href="#/tracking?order=${encodeURIComponent(order.id)}">${icon("package")} Track</a></div><div class="tracking">${stages.map((stage, i) => `<span class="${i <= index ? "done" : ""}">${stage}</span>`).join("")}</div><p>Payment: ${esc(order.paymentState)}. ETA ${new Date(order.eta).toLocaleDateString()}.</p></article>`;
+  const address = [order.customer?.address, order.customer?.city, order.customer?.region, order.customer?.country].filter(Boolean).join(", ");
+  const itemSummary = order.items
+    .slice(0, 3)
+    .map((item) => `${item.quantity} x ${item.name}`)
+    .join(" · ");
+  return `<article class="order-card">
+    <div class="order-top">
+      <div><strong>${esc(order.id)}</strong><span>${order.items.length} item${order.items.length === 1 ? "" : "s"} · ${formatMoney(order.total)}</span></div>
+      <a class="btn small ghost" href="#/tracking?order=${encodeURIComponent(order.id)}">${icon("package")} Track</a>
+    </div>
+    <div class="tracking">${stages.map((stage, i) => `<span class="${i <= index ? "done" : ""}">${stage}</span>`).join("")}</div>
+    <div class="order-details">
+      <p>${icon("credit-card")}<strong>Payment</strong><span>${esc(order.paymentState)} · ${esc(order.paymentReference || "Reference pending")}</span></p>
+      <p>${icon("truck")}<strong>Delivery</strong><span>${esc(order.customer?.deliveryMethod || "Standard doorstep delivery")} · ${esc(order.customer?.deliveryWindow || "Weekday daytime")}</span></p>
+      <p>${icon("map-pin")}<strong>Ship to</strong><span>${esc(address || "Delivery address on file")}</span></p>
+      <p>${icon("clock")}<strong>ETA</strong><span>${new Date(order.eta).toLocaleDateString()}</span></p>
+    </div>
+    <p class="order-items">${esc(itemSummary)}${order.items.length > 3 ? ` · +${order.items.length - 3} more` : ""}</p>
+  </article>`;
 }
 
 function protectedPage(title, copy, intent, iconName) {
@@ -692,6 +764,10 @@ document.addEventListener("click", async (event) => {
       form.elements.address.value = target.dataset.address || "";
       form.elements.city.value = target.dataset.city || "";
       form.elements.phone.value = target.dataset.phone || form.elements.phone.value;
+      form.elements.altPhone.value = target.dataset.altPhone || form.elements.altPhone.value;
+      form.elements.region.value = target.dataset.region || form.elements.region.value;
+      form.elements.country.value = target.dataset.country || form.elements.country.value;
+      form.elements.digitalAddress.value = target.dataset.digitalAddress || "";
     }
   }
   if (action === "logout") await logout();

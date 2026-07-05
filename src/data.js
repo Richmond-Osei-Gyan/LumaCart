@@ -1,5 +1,7 @@
 import { sourceProducts } from "./productSources.js";
 
+export const DEFAULT_PRODUCT_COUNT = 2540;
+
 export const currency = new Intl.NumberFormat("en-GH", {
   style: "currency",
   currency: "GHS",
@@ -424,8 +426,152 @@ const productSuffixes = [
   "Matte Finish",
   "Retail Pack",
   "Essentials Kit",
-  "Smart Bundle"
+  "Smart Bundle",
+  "Daily Deal",
+  "Home Delivery Pack",
+  "Professional",
+  "Signature",
+  "Eco Pack",
+  "Office Pack",
+  "Weekend Bundle",
+  "Gift Ready",
+  "Large Size",
+  "Travel Size",
+  "Durable",
+  "Quick Ship",
+  "Warranty Pack",
+  "Starter Pack",
+  "Complete Set",
+  "Executive",
+  "Classic",
+  "Modern",
+  "Family Choice",
+  "Market Fresh",
+  "Warehouse Deal"
 ];
+
+const merchandisingModifiers = {
+  Supermarket: [
+    "Weekly Shop",
+    "Pantry Stock",
+    "Family Refill",
+    "Fresh Basket",
+    "Bulk Buy",
+    "Breakfast Ready",
+    "Kitchen Staple",
+    "Household Care"
+  ],
+  "Phones & Tablets": [
+    "Dual SIM",
+    "Long Battery",
+    "Fast Charge",
+    "Protective Kit",
+    "Creator Ready",
+    "Student Choice",
+    "Business Ready",
+    "Travel Ready"
+  ],
+  "Health & Beauty": [
+    "Daily Routine",
+    "Salon Finish",
+    "Sensitive Care",
+    "Glow Kit",
+    "Grooming Set",
+    "Hydration Care",
+    "Travel Pouch",
+    "Self Care"
+  ],
+  "Home & Office": [
+    "Workspace Ready",
+    "Apartment Fit",
+    "Storage Saver",
+    "Comfort Build",
+    "Modern Home",
+    "Reception Ready",
+    "Study Room",
+    "Rental Friendly"
+  ],
+  Appliances: [
+    "Kitchen Ready",
+    "Energy Smart",
+    "Family Cooking",
+    "Quick Prep",
+    "Easy Clean",
+    "Compact Home",
+    "Heavy Duty",
+    "Daily Utility"
+  ],
+  Electronics: [
+    "Clear Sound",
+    "Smart Home",
+    "Portable Power",
+    "Studio Ready",
+    "Streaming Kit",
+    "Wireless Setup",
+    "Outdoor Ready",
+    "Rechargeable"
+  ],
+  Computing: [
+    "Productivity Ready",
+    "Hybrid Work",
+    "Creator Desk",
+    "Student Bundle",
+    "Business Class",
+    "Backup Ready",
+    "Fast Setup",
+    "Presentation Ready"
+  ],
+  Fashion: [
+    "Everyday Fit",
+    "Weekend Wear",
+    "Office Style",
+    "Occasion Ready",
+    "Comfort Fit",
+    "Classic Look",
+    "Travel Wardrobe",
+    "Gift Pick"
+  ],
+  "Sporting Goods": [
+    "Training Ready",
+    "Match Day",
+    "Home Fitness",
+    "Recovery Kit",
+    "Outdoor Practice",
+    "Coach Pick",
+    "Durable Grip",
+    "Starter Gear"
+  ],
+  "Baby Products": [
+    "Nursery Ready",
+    "New Parent",
+    "Feeding Time",
+    "Travel Friendly",
+    "Soft Care",
+    "Safety First",
+    "Daily Change",
+    "Sleep Support"
+  ],
+  Gaming: [
+    "Tournament Ready",
+    "Living Room",
+    "Streaming Setup",
+    "Co-op Night",
+    "Performance Kit",
+    "Console Ready",
+    "Desk Setup",
+    "Gift Bundle"
+  ],
+  "Other categories": [
+    "Road Ready",
+    "Travel Kit",
+    "Pet Care",
+    "Garage Pick",
+    "Weekend Utility",
+    "Outdoor Use",
+    "Lifestyle Pack",
+    "Maintenance Ready"
+  ]
+};
 
 const seeded = (value) => {
   const x = Math.sin(value * 999.77) * 10000;
@@ -547,20 +693,39 @@ function priceFor(category, source, productNumber) {
   return Math.max(low, rounded);
 }
 
-function buildDescription(source, category, subcategory) {
-  return `${source.description || "A reliable retail-ready product selected for everyday shopping."} Selected for ${category.name.toLowerCase()} shoppers looking for dependable ${subcategory.toLowerCase()} options in Ghana.`;
+function variantFor(category, subcategory, productNumber, index) {
+  const pool = merchandisingModifiers[category.name] || ["Retail Ready", "Everyday Choice", "Fast Delivery", "Customer Pick"];
+  const base = pool[(productNumber + index) % pool.length];
+  return base.toLowerCase().includes(subcategory.toLowerCase()) ? base : `${base} ${subcategory}`;
+}
+
+function buildDescription(source, category, subcategory, modifier = "") {
+  const base = source.description || "A reliable retail-ready product selected for everyday shopping.";
+  return `${base} Curated for ${category.name.toLowerCase()} shoppers who want dependable ${modifier.toLowerCase()} options, clear stock visibility, consistent Ghana cedi pricing, and trackable delivery after checkout.`;
+}
+
+function highQualityImage(url) {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  if (value.includes("cdn.dummyjson.com/product-images/")) {
+    return value.replace(/\/thumbnail\.webp$/i, "/1.webp");
+  }
+  if (value.includes("upload.wikimedia.org") && value.includes("/thumb/")) {
+    return value.replace(/\/\d+px-([^/]+)$/i, "/1000px-$1");
+  }
+  return value;
 }
 
 function imageSet(source) {
-  const images = [source.thumbnail, ...(source.images || [])].filter(Boolean);
-  return images.length ? [...new Set(images)] : ["https://cdn.dummyjson.com/product-images/groceries/water/thumbnail.webp"];
+  const images = [...(source.images || []), source.thumbnail].filter(Boolean).map(highQualityImage);
+  return images.length ? [...new Set(images)] : ["https://cdn.dummyjson.com/product-images/groceries/water/1.webp"];
 }
 
 export function getCategories() {
   return categoryBlueprints;
 }
 
-export function generateProducts(count = 540) {
+export function generateProducts(count = DEFAULT_PRODUCT_COUNT) {
   const perCategory = Math.ceil(count / categoryBlueprints.length);
   const built = [];
   for (const category of categoryBlueprints) {
@@ -592,7 +757,9 @@ export function generateProducts(count = 540) {
       ].filter(Boolean);
       const images = imageSet(source);
       const title = source.title.toLowerCase().startsWith(brand.toLowerCase()) ? source.title : `${brand} ${source.title}`;
-      const name = `${title} ${suffix}`.replace(/\s+/g, " ").trim();
+      const modifier = variantFor(category, subcategory, productNumber, index);
+      const name = `${title} ${modifier} ${suffix}`.replace(/\s+/g, " ").trim();
+      const description = buildDescription(source, category, subcategory, modifier);
       built.push({
         id: `LC-${String(productNumber).padStart(4, "0")}`,
         name,
@@ -610,9 +777,9 @@ export function generateProducts(count = 540) {
         stock,
         image: images[0],
         gallery: [images[0], images[1] || images[0], images[2] || images[0]],
-        description: buildDescription(source, category, subcategory),
+        description,
         longDescription:
-          `${buildDescription(source, category, subcategory)} Each listing includes stock visibility, delivery estimates, protected checkout, and order tracking once payment is completed.`,
+          `${description} Each listing includes stock visibility, delivery estimates, protected checkout, and order tracking once payment is completed.`,
         tags: [...new Set(tags.length ? tags : [index % 2 ? "New" : "Fast Delivery"])],
         createdAt: Date.now() - Math.floor(seeded(productNumber + 59) * 1000 * 60 * 60 * 24 * 240),
         sold: Math.floor(seeded(productNumber + 61) * 7600),

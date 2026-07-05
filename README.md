@@ -81,7 +81,9 @@ If you later use a custom domain, update `APP_URL` to the custom HTTPS domain an
 
 ## Product Images and Catalog
 
-The storefront catalog is generated locally from `src/data.js` and `src/productSources.js`. The base catalog uses the public DummyJSON product image dataset, then adds curated Wikimedia Commons supplements for categories that need better coverage, such as baby products, gaming, and computing accessories. The generator keeps 540 products distributed across the storefront departments from the category reference: Supermarket, Phones & Tablets, Health & Beauty, Home & Office, Appliances, Electronics, Computing, Fashion, Sporting Goods, Baby Products, Gaming, and Other categories.
+The storefront catalog is generated locally from `src/data.js` and `src/productSources.js`. The base catalog uses the public DummyJSON product image dataset, then adds curated Wikimedia Commons supplements for categories that need better coverage, such as baby products, gaming, and computing accessories. The generator keeps 2,540 products distributed across the storefront departments from the category reference: Supermarket, Phones & Tablets, Health & Beauty, Home & Office, Appliances, Electronics, Computing, Fashion, Sporting Goods, Baby Products, Gaming, and Other categories.
+
+Product records are deterministic, not runtime-random. Names, category variants, descriptions, Ghana cedi prices, ratings, stock, delivery estimates, and sale flags are generated consistently from product source data and storefront category rules. Image selection prefers product gallery images over thumbnails, upgrades supported Wikimedia thumbnail URLs to larger render sizes, and keeps a product-specific image fallback for broken remote assets.
 
 The UI includes an image fallback for broken remote images, but seeded product records use product-specific image URLs rather than decorative stock art.
 
@@ -113,7 +115,7 @@ Checkout creates a pending order on the server, initializes a Paystack transacti
 
 ## Data and Persistence
 
-The server seeds 540 products across the 12 storefront departments into `LUMACART_DB_PATH` on first run. Orders, payments, newsletter signups, customers, sessions, and seeded products are stored in that JSON database.
+The server seeds 2,540 products across the 12 storefront departments into `LUMACART_DB_PATH` on first run or after the seed version changes. Orders, payments, newsletter signups, customers, sessions, and seeded products are stored in that JSON database.
 
 For Railway production, mount a volume at `/data` and set `LUMACART_DB_PATH=/data/lumacart-db.json`. The current file-backed database is suitable for low-traffic early deployment, but it is not a substitute for a transactional database under heavy concurrent order volume.
 
@@ -132,7 +134,7 @@ For Railway production, mount a volume at `/data` and set `LUMACART_DB_PATH=/dat
 npm run check
 ```
 
-This checks server and browser JavaScript syntax and verifies that the product seed contains at least 500 products.
+This checks server and browser JavaScript syntax and verifies that the product seed contains at least 2,500 products.
 
 ## Demo Promo
 
